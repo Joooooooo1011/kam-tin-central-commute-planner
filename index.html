@@ -63,16 +63,18 @@
       padding: max(24px, env(safe-area-inset-top)) 0 max(42px, env(safe-area-inset-bottom));
     }
 
-    .topbar { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-bottom: 16px; }
     .language-switch { display: inline-flex; flex: 0 0 auto; padding: 3px; border: 1px solid #dce2ed; border-radius: 11px; background: white; }
     .language-button { min-height: 34px; padding: 0 9px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: .75rem; font-weight: 750; cursor: pointer; touch-action: manipulation; }
     .language-button[aria-pressed="true"] { background: var(--blue); color: white; }
     .language-button:focus-visible { outline: 3px solid rgba(49, 86, 211, .3); outline-offset: 2px; }
 
+    .page-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 0 9px; }
     h1 {
+      flex: 1;
+      min-width: 0;
       max-width: 720px;
-      margin: 24px 0 9px;
-      font-size: clamp(2rem, 7vw, 3.45rem);
+      margin: 0;
+      font-size: clamp(1.25rem, 5vw, 3.45rem);
       line-height: 1.04;
       letter-spacing: -.055em;
     }
@@ -398,6 +400,20 @@
 
     .results { margin-top: 27px; }
     .results-heading { margin: 0 0 13px; }
+    .results-title-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+    .results-month {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border: 1px solid #c8d4fb;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: #2749b8;
+      font-size: .78rem;
+      font-weight: 800;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
     .results-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
 
     .result-card {
@@ -408,9 +424,9 @@
     }
 
     .result-card.recommended {
-      border: 2px solid #16805c;
-      background: linear-gradient(145deg, #e5f7ed, #f3fbf6);
-      box-shadow: 0 12px 28px rgba(21, 123, 90, .16);
+      border: 2px solid #e8c43e;
+      background: linear-gradient(145deg, #fff5c9, #fffdf4);
+      box-shadow: 0 12px 28px rgba(173, 129, 0, .16);
     }
 
     .result-card.recommended::before {
@@ -419,7 +435,7 @@
       right: 0;
       left: 0;
       height: 6px;
-      background: #16805c;
+      background: #e8c43e;
       content: "";
     }
 
@@ -427,6 +443,8 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
+      max-width: 100%;
       margin-bottom: 14px;
       padding: 6px 9px;
       border-radius: 999px;
@@ -438,33 +456,27 @@
     }
 
     .recommend-badge.neutral { background: #f0f2f6; color: #65728a; }
-    .result-card.recommended .recommend-badge { background: #157b5a; color: white; }
+    .result-card.recommended .recommend-badge {
+      border: 1px solid #e8c43e;
+      background: #fff1b8;
+      color: #684b00;
+    }
     .result-title { color: #44516a; font-size: .82rem; font-weight: 750; }
     .total { margin: 7px 0 2px; font-size: clamp(1.85rem, 6vw, 2.5rem); font-weight: 850; letter-spacing: -.06em; }
     .result-card.recommended .result-title,
     .result-card.recommended .total,
-    .result-card.recommended .cost-line strong { color: #105b42; }
+    .result-card.recommended .cost-line strong { color: #684b00; }
+    .result-card.recommended .result-title {
+      font-size: clamp(1.85rem, 6vw, 2.5rem);
+      font-weight: 850;
+      letter-spacing: -.06em;
+    }
     .total small { color: #65728a; font-size: .85rem; font-weight: 650; letter-spacing: 0; }
     .per-day { color: var(--muted); font-size: .77rem; }
 
     .cost-lines { display: grid; gap: 9px; margin-top: 18px; padding-top: 15px; border-top: 1px solid var(--line); }
     .cost-line { display: grid; gap: 4px; color: #58657b; font-size: .76rem; line-height: 1.45; }
     .cost-line strong { color: var(--ink); font-size: .78rem; text-align: left; }
-    .winner-banner {
-      display: flex;
-      align-items: flex-start;
-      gap: 11px;
-      margin-top: 14px;
-      padding: 15px;
-      border-radius: 15px;
-      background: var(--green-soft);
-      color: #245c49;
-      font-size: .87rem;
-      line-height: 1.5;
-    }
-    .winner-banner .check { font-size: 1.1rem; font-weight: 900; }
-    .winner-banner strong { color: #164a37; }
-
     details {
       margin-top: 14px;
       border: 1px solid var(--line);
@@ -476,19 +488,17 @@
     .fare-details p { margin: 0; }
     .footnote { margin: 14px 2px 0; color: #7a869a; font-size: .7rem; line-height: 1.5; }
 
-    .year-overview { margin-top: 22px; }
-    .month-overview-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-    .month-overview-card { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: white; }
+    .year-overview { margin-top: 18px; padding: 18px; }
+    .month-overview-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .month-overview-card { min-width: 0; padding: 9px; border: 1px solid var(--line); border-radius: 12px; background: white; }
     .month-overview-card.current { border-color: #9cacec; background: #f7f8ff; }
-    .month-overview-card-header { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
-    .month-overview-card-header strong { font-size: .92rem; }
-    .month-overview-days { color: var(--muted); font-size: .7rem; text-align: right; }
-    .month-overview-card .quick-pass-badge { padding: 5px 8px; font-size: .65rem; }
+    .month-overview-card-header { display: flex; align-items: baseline; justify-content: space-between; gap: 5px; margin-bottom: 6px; }
+    .month-overview-card-header strong { font-size: .84rem; }
+    .month-overview-days { color: var(--muted); font-size: .65rem; text-align: right; }
+    .month-overview-card .quick-pass-badge { padding: 4px 7px; font-size: .6rem; line-height: 1.25; }
 
     @media (max-width: 600px) {
       .shell { width: min(100% - 22px, 520px); padding-top: max(18px, env(safe-area-inset-top)); }
-      .topbar { flex-wrap: wrap; }
-      .language-switch { margin-left: auto; }
       .journey { margin: 16px 0 20px; }
       .quick-plan-head { flex-direction: column; }
       .panel { border-radius: 19px; }
@@ -501,7 +511,13 @@
       .calendar-day { min-height: 42px; border-radius: 10px; font-size: .78rem; }
       .calendar-day .day-tag { font-size: .5rem; }
       .results-grid { grid-template-columns: 1fr; }
-      .month-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .year-overview { padding: 14px; }
+      .month-overview-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+      .month-overview-card { padding: 8px; }
+      .month-overview-card-header { gap: 4px; margin-bottom: 5px; }
+      .month-overview-card-header strong { font-size: .78rem; }
+      .month-overview-days { font-size: .6rem; }
+      .month-overview-card .quick-pass-badge { padding: 3px 6px; font-size: .58rem; }
       .result-card { padding: 18px; }
       .quick-routes { grid-template-columns: 1fr; }
     }
@@ -509,6 +525,9 @@
     @media (max-width: 370px) {
       .shell { width: min(100% - 16px, 520px); }
       .panel { padding: 15px; }
+      .year-overview { padding: 12px; }
+      .month-overview-grid { gap: 5px; }
+      .month-overview-card { padding: 7px; }
       .section-heading { align-items: flex-start; flex-direction: column; }
       .month-navigation { width: 100%; }
       .month-select { flex: 1; width: auto; }
@@ -528,13 +547,13 @@
 </head>
 <body>
   <main class="shell">
-    <header class="topbar">
+    <header class="page-header">
+      <h1 data-i18n="pageTitle">Is the MTR pass worth it?</h1>
       <div class="language-switch" role="group" data-i18n-aria="chooseLanguage">
         <button class="language-button" type="button" data-language="en" aria-pressed="true">EN</button>
         <button class="language-button" type="button" data-language="zh-HK" aria-pressed="false">廣東話</button>
       </div>
     </header>
-    <h1 data-i18n="pageTitle">Is the MTR pass worth it?</h1>
     <p class="intro" data-i18n="intro">Compare the cost of a monthly MTR pass with pay-as-you-go fares and the direct bus. Pick your workdays and leave to find the cheapest commute.</p>
     <div class="journey" data-i18n-aria="journey" aria-label="Commute from Kam Tin to Central">
       <span class="dot"></span><span data-i18n="kamTin">Kam Tin</span><span class="line"></span><span data-i18n="central">Central</span><span class="dot"></span>
@@ -627,6 +646,17 @@
       <p class="subtle holiday-source"><span data-i18n="holidayPreload">2027 Hong Kong general holidays are preloaded.</span> <a href="https://www.gov.hk/en/about/abouthk/holiday/2027.htm" target="_blank" rel="noreferrer" data-i18n="officialHolidayCalendar">Official holiday calendar ↗</a></p>
     </section>
 
+    <section class="results" aria-labelledby="results-title">
+      <div class="results-heading">
+        <div class="results-title-row">
+          <h2 id="results-title" data-i18n="resultsTitle">Your cheapest options</h2>
+          <span class="results-month" id="results-month" aria-live="polite"></span>
+        </div>
+        <p class="subtle" id="result-period">Based on your workdays this month.</p>
+      </div>
+      <div class="results-grid" id="results-grid"></div>
+    </section>
+
     <section class="panel year-overview" aria-labelledby="year-overview-title">
       <div class="results-heading">
         <h2 id="year-overview-title" data-i18n="yearOverviewTitle">12-month pass overview</h2>
@@ -635,25 +665,16 @@
       <div class="month-overview-grid" id="month-overview-grid"></div>
     </section>
 
-    <section class="results" aria-labelledby="results-title">
-      <div class="results-heading">
-        <h2 id="results-title" data-i18n="resultsTitle">Your cheapest options</h2>
-        <p class="subtle" id="result-period">Based on your workdays this month.</p>
+    <details>
+      <summary data-i18n="fareDetailsTitle">How fares are calculated</summary>
+      <div class="fare-details">
+        <p data-i18n="fareBus"><strong>Direct bus B13:</strong> HK$27.60 each way.</p>
+        <p data-i18n="fareNoPass"><strong>Without a pass:</strong> 620 minibus HK$6.40 + MTR HK$21 in the morning or HK$28 at night. The cheaper route is chosen for each direction.</p>
+        <p data-i18n="farePass"><strong>With a pass:</strong> HK$545 monthly pass + 620 minibus HK$6.40 and uncovered MTR fare HK$7.40 in the morning or HK$9.90 at night. The direct bus remains an option.</p>
+        <p data-i18n="fareNote">Every workday includes one morning trip and one evening trip. Costs are estimates using the fares you provided.</p>
       </div>
-      <div class="results-grid" id="results-grid"></div>
-      <div class="winner-banner" id="winner-banner" aria-live="polite"></div>
-
-      <details>
-        <summary data-i18n="fareDetailsTitle">How fares are calculated</summary>
-        <div class="fare-details">
-          <p data-i18n="fareBus"><strong>Direct bus B13:</strong> HK$27.60 each way.</p>
-          <p data-i18n="fareNoPass"><strong>Without a pass:</strong> 620 minibus HK$6.40 + MTR HK$21 in the morning or HK$28 at night. The cheaper route is chosen for each direction.</p>
-          <p data-i18n="farePass"><strong>With a pass:</strong> HK$545 monthly pass + 620 minibus HK$6.40 and uncovered MTR fare HK$7.40 in the morning or HK$9.90 at night. The direct bus remains an option.</p>
-          <p data-i18n="fareNote">Every workday includes one morning trip and one evening trip. Costs are estimates using the fares you provided.</p>
-        </div>
-      </details>
-      <p class="footnote" data-i18n="footnote">Pass value is compared for the selected calendar month only. Workdays start as Monday–Friday, excluding 2027 general holidays and saved annual leave; use +/− to account for your actual schedule. Saved leave, workday adjustments and selected month are stored in this browser on this device, including after you close the browser.</p>
-    </section>
+    </details>
+    <p class="footnote" data-i18n="footnote">Pass value is compared for the selected calendar month only. Workdays start as Monday–Friday, excluding 2027 general holidays and saved annual leave; use +/− to account for your actual schedule. Saved leave, workday adjustments and selected month are stored in this browser on this device, including after you close the browser.</p>
   </main>
 
   <script>
@@ -753,8 +774,8 @@
         bus: "Bus",
         mtr: "MTR",
         perTrip: "trip",
-        payAsYouGo: "Pay as you go",
         buyPass: "Buy monthly pass",
+        skipPassOption: "Skip the MTR pass",
         cheapestBadge: "✓ CHEAPEST",
         optionBadge: "OPTION",
         morningTrips: "Morning · {count} trips",
@@ -762,10 +783,6 @@
         monthlyPass: "Monthly pass",
         noPassFee: "no pass fee",
         perWorkday: "workday",
-        sameCost: "Both choices cost the same for {month}.",
-        saveWith: "For {month}, {recommendation} and save {saving} compared with the other option.",
-        buyThePass: "buy the pass",
-        skipThePass: "skip the pass",
         passOrNoPass: "Pass or no pass",
         buyMtrPass: "Buy MTR pass",
         skipMtrPass: "Skip the MTR pass",
@@ -843,8 +860,8 @@
         bus: "巴士",
         mtr: "港鐵",
         perTrip: "每程",
-        payAsYouGo: "每程付款",
         buyPass: "購買月票",
+        skipPassOption: "唔買月票",
         cheapestBadge: "✓ 最慳錢",
         optionBadge: "方案",
         morningTrips: "早上 · {count} 程",
@@ -852,10 +869,6 @@
         monthlyPass: "月票",
         noPassFee: "唔使付月票費",
         perWorkday: "返工日",
-        sameCost: "{month}兩個方案嘅費用一樣。",
-        saveWith: "{month}建議{recommendation}，比另一個方案慳 {saving}。",
-        buyThePass: "買月票",
-        skipThePass: "唔買月票",
         passOrNoPass: "買唔買月票都一樣",
         buyMtrPass: "買港鐵月票",
         skipMtrPass: "唔買港鐵月票",
@@ -1178,7 +1191,7 @@
       grid.replaceChildren();
 
       [
-        { title: t("payAsYouGo"), result: withoutPass, pass: false },
+        { title: t("skipPassOption"), result: withoutPass, pass: false },
         { title: t("buyPass"), result: withPass, pass: true }
       ].forEach(function (option) {
         const isWinner = option.pass ? passIsCheaper : !passIsCheaper && !sameCost;
@@ -1198,7 +1211,7 @@
         perDay.className = "per-day";
         perDay.textContent = option.pass
           ? money(FARES.passPrice) + " " + t("monthlyPass") + " + " + money(option.result.daily) + " / " + t("perWorkday")
-          : money(option.result.daily) + " / " + t("perWorkday") + " · " + t("noPassFee");
+          : money(option.result.daily) + " / " + t("perWorkday") + " = " + t("noPassFee");
         const lines = document.createElement("div");
         lines.className = "cost-lines";
         const morning = option.result.routes.morning;
@@ -1211,27 +1224,6 @@
         card.append(badge, title, total, perDay, lines);
         grid.appendChild(card);
       });
-
-      const banner = document.getElementById("winner-banner");
-      banner.replaceChildren();
-      const check = document.createElement("span");
-      check.className = "check";
-      check.textContent = sameCost ? "=" : "✓";
-      const message = document.createElement("span");
-      if (sameCost) {
-        message.textContent = formatText("sameCost", { month: monthLabel(selectedMonth) });
-      } else {
-        const cheaper = passIsCheaper ? withPass : withoutPass;
-        const costlier = passIsCheaper ? withoutPass : withPass;
-        const saving = roundMoney(costlier.total - cheaper.total);
-        const recommendation = passIsCheaper ? t("buyThePass") : t("skipThePass");
-        message.textContent = formatText("saveWith", {
-          month: monthLabel(selectedMonth),
-          recommendation: recommendation,
-          saving: money(saving)
-        });
-      }
-      banner.append(check, message);
 
       const recommended = passIsCheaper ? withPass : withoutPass;
       document.getElementById("quick-plan-month").textContent = monthLabel(selectedMonth);
@@ -1251,6 +1243,7 @@
       document.getElementById("quick-evening-route").textContent = recommended.routes.evening.name;
       document.getElementById("quick-morning-fare").textContent = routeFareSummary(recommended.routes.morning);
       document.getElementById("quick-evening-fare").textContent = routeFareSummary(recommended.routes.evening);
+      document.getElementById("results-month").textContent = monthLabel(selectedMonth);
       document.getElementById("result-period").textContent = formatText("resultPeriod", {
         count: workdays,
         plural: workdays === 1 ? "" : "s",
@@ -1271,7 +1264,7 @@
 
     function routeFareSummary(route) {
       if (route.type === "bus") return t("bus") + " " + money(route.cost) + " / " + t("perTrip");
-      return t("minibus") + " " + money(route.minibusFare) + " + " + t("mtr") + " " + money(route.mtrFare) + " · " + money(route.cost) + " / " + t("perTrip");
+      return t("minibus") + " " + money(route.minibusFare) + " + " + t("mtr") + " " + money(route.mtrFare) + " = " + money(route.cost) + " / " + t("perTrip");
     }
 
     function renderYearOverview() {
