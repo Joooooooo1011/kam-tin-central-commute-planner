@@ -56,6 +56,12 @@
       text-transform: uppercase;
     }
 
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .language-switch { display: inline-flex; flex: 0 0 auto; padding: 3px; border: 1px solid #dce2ed; border-radius: 11px; background: white; }
+    .language-button { min-height: 34px; padding: 0 9px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: .75rem; font-weight: 750; cursor: pointer; touch-action: manipulation; }
+    .language-button[aria-pressed="true"] { background: var(--blue); color: white; }
+    .language-button:focus-visible { outline: 3px solid rgba(49, 86, 211, .3); outline-offset: 2px; }
+
     .route-mark {
       display: grid;
       width: 30px;
@@ -130,6 +136,7 @@
       font-size: .72rem;
       font-weight: 800;
     }
+    .quick-pass-badge.skip { background: #fde9e8; color: #b4232c; }
 
     .quick-routes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 16px; }
     .quick-route { min-width: 0; padding: 12px; border: 1px solid #e8ecf5; border-radius: 13px; background: rgba(255,255,255,.82); }
@@ -167,6 +174,7 @@
 
     .month-select {
       min-height: 44px;
+      min-width: 0;
       width: 150px;
       max-width: 100%;
       padding: 0 34px 0 12px;
@@ -178,6 +186,7 @@
     }
 
     .month-navigation { display: flex; align-items: center; gap: 6px; }
+    .year-label { display: inline-block; margin-top: 5px; color: var(--muted); font-size: .78rem; font-weight: 700; }
     .month-nav-button {
       display: grid;
       width: 42px;
@@ -471,12 +480,14 @@
 
     @media (max-width: 600px) {
       .shell { width: min(100% - 22px, 520px); padding-top: max(18px, env(safe-area-inset-top)); }
+      .topbar { flex-wrap: wrap; }
+      .language-switch { margin-left: auto; }
       .journey { margin: 16px 0 20px; }
       .quick-plan-head { flex-direction: column; }
       .panel { border-radius: 19px; }
       .section-heading { align-items: center; }
       .month-select { width: 130px; }
-      .month-nav-button { width: 38px; }
+      .month-nav-button { width: 38px; flex: 0 0 38px; }
       .calendar { gap: 3px; }
       .calendar-day { min-height: 42px; border-radius: 10px; font-size: .78rem; }
       .calendar-day .day-tag { font-size: .5rem; }
@@ -507,30 +518,36 @@
 </head>
 <body>
   <main class="shell">
-    <div class="topline"><span class="route-mark">KT</span> Your commute, worked out</div>
-    <h1>Is the MTR pass worth it?</h1>
-    <p class="intro">Compare the cost of a monthly MTR pass with pay-as-you-go fares and the direct bus. Pick your workdays and leave to find the cheapest commute.</p>
-    <div class="journey" aria-label="Commute from Kam Tin to Central">
-      <span class="dot"></span><span>Kam Tin</span><span class="line"></span><span>Central</span><span class="dot"></span>
+    <header class="topbar">
+      <div class="topline"><span class="route-mark">KT</span><span data-i18n="topline">Your commute, worked out</span></div>
+      <div class="language-switch" role="group" data-i18n-aria="chooseLanguage">
+        <button class="language-button" type="button" data-language="en" aria-pressed="true">EN</button>
+        <button class="language-button" type="button" data-language="zh-HK" aria-pressed="false">廣東話</button>
+      </div>
+    </header>
+    <h1 data-i18n="pageTitle">Is the MTR pass worth it?</h1>
+    <p class="intro" data-i18n="intro">Compare the cost of a monthly MTR pass with pay-as-you-go fares and the direct bus. Pick your workdays and leave to find the cheapest commute.</p>
+    <div class="journey" data-i18n-aria="journey" aria-label="Commute from Kam Tin to Central">
+      <span class="dot"></span><span data-i18n="kamTin">Kam Tin</span><span class="line"></span><span data-i18n="central">Central</span><span class="dot"></span>
     </div>
 
     <section class="quick-plan" aria-labelledby="quick-plan-heading">
       <div class="quick-plan-head">
         <div>
-          <p class="quick-plan-kicker">CHEAPEST COMMUTE</p>
-          <h2 id="quick-plan-heading">Recommended for <span id="quick-plan-month">January 2027</span></h2>
+          <p class="quick-plan-kicker" data-i18n="cheapestCommute">CHEAPEST COMMUTE</p>
+          <h2 id="quick-plan-heading"><span data-i18n="recommendedFor">Recommended for</span> <span id="quick-plan-month">January 2027</span></h2>
           <p class="subtle" id="quick-plan-context">Based on your commuting workdays.</p>
         </div>
         <span class="quick-pass-badge" id="quick-plan-pass">Skip the MTR pass</span>
       </div>
       <div class="quick-routes">
         <div class="quick-route">
-          <span>Morning</span>
+          <span data-i18n="morning">Morning</span>
           <strong id="quick-morning-route">620 minibus + MTR</strong>
           <small id="quick-morning-fare"></small>
         </div>
         <div class="quick-route">
-          <span>Evening</span>
+          <span data-i18n="evening">Evening</span>
           <strong id="quick-evening-route">Direct B13 bus</strong>
           <small id="quick-evening-fare"></small>
         </div>
@@ -540,86 +557,287 @@
     <section class="panel planner-panel" aria-labelledby="days-title">
       <div class="section-heading">
         <div>
-          <h2 id="days-title">Your days this month</h2>
-          <p class="subtle">Weekdays minus public holidays and your leave.</p>
+          <h2 id="days-title" data-i18n="daysTitle">Your days this month</h2>
+          <p class="subtle" data-i18n="daysSubtitle">Weekdays minus public holidays and your leave.</p>
+          <span class="year-label" data-i18n="yearLabel">Calendar year: 2027</span>
         </div>
-        <div class="month-navigation" aria-label="Choose month">
-          <button class="month-nav-button" id="previous-month" type="button" aria-label="Previous month">‹</button>
-          <select class="month-select" id="month-select" aria-label="Choose month"></select>
-          <button class="month-nav-button" id="next-month" type="button" aria-label="Next month">›</button>
+        <div class="month-navigation" data-i18n-aria="chooseMonth">
+          <button class="month-nav-button" id="previous-month" type="button" data-i18n-aria="previousMonth" aria-label="Previous month">‹</button>
+          <select class="month-select" id="month-select" data-i18n-aria="chooseMonth" aria-label="Choose month"></select>
+          <button class="month-nav-button" id="next-month" type="button" data-i18n-aria="nextMonth" aria-label="Next month">›</button>
         </div>
       </div>
 
       <div class="day-controls">
         <div>
-          <div class="day-count-label">Commuting workdays</div>
+          <div class="day-count-label" data-i18n="commutingWorkdays">Commuting workdays</div>
           <div class="day-count-note" id="day-count-note">Adjust if your work schedule is different.</div>
-          <div class="day-count-limit">Maximum is month days minus public holidays and Saturdays.</div>
+          <div class="day-count-limit" data-i18n="maximumNote">Maximum is month days minus public holidays and Saturdays.</div>
         </div>
-        <div class="stepper" aria-label="Adjust commuting workdays">
-          <button type="button" id="minus-day" aria-label="Subtract one workday">−</button>
-          <div class="counter-readout" role="group" aria-label="Current commuting workdays out of maximum">
+        <div class="stepper" data-i18n-aria="adjustWorkdays">
+          <button type="button" id="minus-day" data-i18n-aria="subtractWorkday" aria-label="Subtract one workday">−</button>
+          <div class="counter-readout" role="group" data-i18n-aria="currentWorkdays" aria-label="Current commuting workdays out of maximum">
             <output id="workday-count" aria-live="polite">0</output>
             <span class="counter-divider" aria-hidden="true">/</span>
-            <span class="counter-max" id="max-workdays" aria-label="Maximum commuting workdays">0</span>
+            <span class="counter-max" id="max-workdays" data-i18n-aria="maximumWorkdays" aria-label="Maximum commuting workdays">0</span>
           </div>
-          <button type="button" id="plus-day" aria-label="Add one workday">+</button>
+          <button type="button" id="plus-day" data-i18n-aria="addWorkday" aria-label="Add one workday">+</button>
         </div>
         <p class="counter-reminder" id="counter-reminder" role="alert" hidden>
-          To change commuting workdays with +/−, deselect all annual-leave dates from this month's calendar first.
+          <span data-i18n="counterReminder">To change commuting workdays with +/−, deselect all annual-leave dates from this month's calendar first.</span>
         </p>
       </div>
 
       <div class="day-summary">
-        <div class="summary-tile"><span>Working days</span><strong id="summary-workdays">0</strong></div>
-        <div class="summary-tile"><span>Days off</span><strong id="summary-days-off">0</strong></div>
+        <div class="summary-tile"><span data-i18n="workingDays">Working days</span><strong id="summary-workdays">0</strong></div>
+        <div class="summary-tile"><span data-i18n="daysOff">Days off</span><strong id="summary-days-off">0</strong></div>
       </div>
 
-      <div class="calendar-wrap" aria-label="Calendar and days off">
+      <div class="calendar-wrap" data-i18n-aria="calendarDaysOff">
         <div class="calendar-head" aria-hidden="true">
-          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+          <span data-weekday="0">Mon</span><span data-weekday="1">Tue</span><span data-weekday="2">Wed</span><span data-weekday="3">Thu</span><span data-weekday="4">Fri</span><span data-weekday="5">Sat</span><span data-weekday="6">Sun</span>
         </div>
         <div class="calendar" id="calendar"></div>
         <div class="legend">
-          <span><i class="work-key"></i> Workday</span>
-          <span><i class="holiday-key"></i> Public holiday</span>
-          <span><i class="leave-key"></i> Your leave</span>
+          <span><i class="work-key"></i> <span data-i18n="workday">Workday</span></span>
+          <span><i class="holiday-key"></i> <span data-i18n="publicHoliday">Public holiday</span></span>
+          <span><i class="leave-key"></i> <span data-i18n="yourLeave">Your leave</span></span>
         </div>
       </div>
 
       <div class="leave-tools">
-        <p class="leave-help">Tap a workday to add annual leave, or tap a saved leave date to remove it. Workday totals and fares update immediately; every change saves automatically.</p>
-        <ul class="leave-list" id="leave-list" aria-label="Annual leave dates"></ul>
+        <p class="leave-help" data-i18n="leaveHelp">Tap a workday to add annual leave, or tap a saved leave date to remove it. Workday totals and fares update immediately; every change saves automatically.</p>
+        <ul class="leave-list" id="leave-list" data-i18n-aria="annualLeaveDates" aria-label="Annual leave dates"></ul>
       </div>
       <p class="status" id="status" role="status" aria-live="polite"></p>
-      <p class="subtle holiday-source">2027 Hong Kong general holidays are preloaded. <a href="https://www.gov.hk/en/about/abouthk/holiday/2027.htm" target="_blank" rel="noreferrer">Official holiday calendar ↗</a></p>
+      <p class="subtle holiday-source"><span data-i18n="holidayPreload">2027 Hong Kong general holidays are preloaded.</span> <a href="https://www.gov.hk/en/about/abouthk/holiday/2027.htm" target="_blank" rel="noreferrer" data-i18n="officialHolidayCalendar">Official holiday calendar ↗</a></p>
     </section>
 
     <section class="results" aria-labelledby="results-title">
       <div class="results-heading">
-        <h2 id="results-title">Your cheapest options</h2>
+        <h2 id="results-title" data-i18n="resultsTitle">Your cheapest options</h2>
         <p class="subtle" id="result-period">Based on your workdays this month.</p>
       </div>
       <div class="results-grid" id="results-grid"></div>
       <div class="winner-banner" id="winner-banner" aria-live="polite"></div>
 
       <details>
-        <summary>How fares are calculated</summary>
+        <summary data-i18n="fareDetailsTitle">How fares are calculated</summary>
         <div class="fare-details">
-          <p><strong>Direct bus B13:</strong> HK$27.60 each way.</p>
-          <p><strong>Without a pass:</strong> 620 minibus HK$6.40 + MTR HK$21 in the morning or HK$28 at night. The cheaper route is chosen for each direction.</p>
-          <p><strong>With a pass:</strong> HK$545 monthly pass + 620 minibus HK$6.40 and uncovered MTR fare HK$7.40 in the morning or HK$9.90 at night. The direct bus remains an option.</p>
-          <p>Every workday includes one morning trip and one evening trip. Costs are estimates using the fares you provided.</p>
+          <p data-i18n="fareBus"><strong>Direct bus B13:</strong> HK$27.60 each way.</p>
+          <p data-i18n="fareNoPass"><strong>Without a pass:</strong> 620 minibus HK$6.40 + MTR HK$21 in the morning or HK$28 at night. The cheaper route is chosen for each direction.</p>
+          <p data-i18n="farePass"><strong>With a pass:</strong> HK$545 monthly pass + 620 minibus HK$6.40 and uncovered MTR fare HK$7.40 in the morning or HK$9.90 at night. The direct bus remains an option.</p>
+          <p data-i18n="fareNote">Every workday includes one morning trip and one evening trip. Costs are estimates using the fares you provided.</p>
         </div>
       </details>
-      <p class="footnote">Pass value is compared for the selected calendar month only. Workdays start as Monday–Friday, excluding 2027 general holidays and saved annual leave; use +/− to account for your actual schedule. Saved leave, workday adjustments and selected month are stored in this browser on this device, including after you close the browser.</p>
+      <p class="footnote" data-i18n="footnote">Pass value is compared for the selected calendar month only. Workdays start as Monday–Friday, excluding 2027 general holidays and saved annual leave; use +/− to account for your actual schedule. Saved leave, workday adjustments and selected month are stored in this browser on this device, including after you close the browser.</p>
     </section>
   </main>
 
   <script>
     "use strict";
 
-    const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const MONTH_NAMES = {
+      en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+      "zh-HK": ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"]
+    };
+    const WEEKDAY_NAMES = {
+      en: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+      "zh-HK": ["一", "二", "三", "四", "五", "六", "日"]
+    };
+    const HOLIDAY_NAMES_ZH = {
+      "2027-01-01": "元旦",
+      "2027-02-06": "農曆年初一",
+      "2027-02-08": "農曆年初三",
+      "2027-02-09": "農曆年初四",
+      "2027-03-26": "耶穌受難節",
+      "2027-03-27": "耶穌受難節翌日",
+      "2027-03-29": "復活節星期一",
+      "2027-04-05": "清明節",
+      "2027-05-01": "勞動節",
+      "2027-05-13": "佛誕",
+      "2027-06-09": "端午節",
+      "2027-07-01": "香港特別行政區成立紀念日",
+      "2027-09-16": "中秋節翌日",
+      "2027-10-01": "國慶日",
+      "2027-10-08": "重陽節",
+      "2027-12-25": "聖誕節",
+      "2027-12-27": "聖誕節後首個工作日"
+    };
+    const TRANSLATIONS = {
+      en: {
+        documentTitle: "MTR or Bus? | Kam Tin to Central",
+        topline: "Your commute, worked out",
+        kamTin: "Kam Tin",
+        central: "Central",
+        journey: "Commute from Kam Tin to Central",
+        chooseLanguage: "Choose language",
+        pageTitle: "Is the MTR pass worth it?",
+        intro: "Compare the cost of a monthly MTR pass with pay-as-you-go fares and the direct bus. Pick your workdays and leave to find the cheapest commute.",
+        cheapestCommute: "CHEAPEST COMMUTE",
+        recommendedFor: "Recommended for",
+        morning: "Morning",
+        evening: "Evening",
+        daysTitle: "Your days this month",
+        daysSubtitle: "Weekdays minus public holidays and your leave.",
+        yearLabel: "Calendar year: 2027",
+        chooseMonth: "Choose month",
+        previousMonth: "Previous month",
+        nextMonth: "Next month",
+        commutingWorkdays: "Commuting workdays",
+        adjustWorkdays: "Adjust commuting workdays",
+        subtractWorkday: "Subtract one workday",
+        addWorkday: "Add one workday",
+        currentWorkdays: "Current commuting workdays out of maximum",
+        maximumWorkdays: "Maximum commuting workdays",
+        adjustSchedule: "Adjust if your work schedule is different.",
+        maximumNote: "Maximum is month days minus public holidays and Saturdays.",
+        counterReminder: "To change commuting workdays with +/−, deselect all annual-leave dates from this month's calendar first.",
+        workdaysFollowCalendar: "Workdays follow the calendar while annual leave is selected.",
+        scheduleAdjustment: "Includes your {adjustment} day schedule adjustment.",
+        basedOnWeekdays: "Based on weekdays and public holidays.",
+        workingDays: "Working days",
+        daysOff: "Days off",
+        calendarDaysOff: "Calendar and days off",
+        workday: "Workday",
+        publicHoliday: "Public holiday",
+        yourLeave: "Your leave",
+        leaveHelp: "Tap a workday to add annual leave, or tap a saved leave date to remove it. Workday totals and fares update immediately; every change saves automatically.",
+        annualLeaveDates: "Annual leave dates",
+        holidayPreload: "2027 Hong Kong general holidays are preloaded.",
+        officialHolidayCalendar: "Official holiday calendar ↗",
+        resultsTitle: "Your cheapest options",
+        fareDetailsTitle: "How fares are calculated",
+        fareBus: "<strong>Direct bus B13:</strong> HK$27.60 each way.",
+        fareNoPass: "<strong>Without a pass:</strong> 620 minibus HK$6.40 + MTR HK$21 in the morning or HK$28 at night. The cheaper route is chosen for each direction.",
+        farePass: "<strong>With a pass:</strong> HK$545 monthly pass + 620 minibus HK$6.40 and uncovered MTR fare HK$7.40 in the morning or HK$9.90 at night. The direct bus remains an option.",
+        fareNote: "Every workday includes one morning trip and one evening trip. Costs are estimates using the fares you provided.",
+        footnote: "Pass value is compared for the selected calendar month only. Workdays start as Monday–Friday, excluding 2027 general holidays and saved annual leave; use +/− to account for your actual schedule. Saved leave, workday adjustments and selected month are stored in this browser on this device, including after you close the browser.",
+        loadError: "Could not load saved leave dates or workday adjustments from this browser.",
+        saveError: "Could not save changes. Leave dates and workday adjustments may be lost when you close this browser.",
+        leaveSaved: "Leave saved. Workdays recalculated from the calendar.",
+        annualLeaveRemove: "Annual leave; tap to remove",
+        addAnnualLeave: "Tap to add annual leave",
+        dayOff: "Day off",
+        leave: "Annual leave",
+        holiday: "Public holiday",
+        busRoute: "Direct B13 bus",
+        minibusMtrRoute: "620 minibus + MTR",
+        minibus: "Minibus",
+        bus: "Bus",
+        mtr: "MTR",
+        perTrip: "trip",
+        payAsYouGo: "Pay as you go",
+        buyPass: "Buy monthly pass",
+        cheapestBadge: "✓ CHEAPEST",
+        optionBadge: "OPTION",
+        morningTrips: "Morning · {count} trips",
+        eveningTrips: "Evening · {count} trips",
+        monthlyPass: "Monthly pass",
+        noPassFee: "no pass fee",
+        perWorkday: "workday",
+        sameCost: "Both choices cost the same for {month}.",
+        saveWith: "For {month}, {recommendation} and save {saving} compared with the other option.",
+        buyThePass: "buy the pass",
+        skipThePass: "skip the pass",
+        passOrNoPass: "Pass or no pass",
+        buyMtrPass: "Buy MTR pass",
+        skipMtrPass: "Skip the MTR pass",
+        basedOnCommutingDays: "Based on {count} commuting workday{plural}.",
+        resultPeriod: "Based on {count} workday{plural} in {month}.",
+        removeLeaveDate: "Remove annual leave on {date}",
+        workdayAria: "{weekday}, {month} {day}, workday; tap to add annual leave",
+        dayOffAria: "{weekday}, {month} {day}, day off",
+        holidayAria: "{weekday}, {month} {day}, {holiday}",
+        leaveAria: "{weekday}, {month} {day}, annual leave; tap to remove"
+      },
+      "zh-HK": {
+        documentTitle: "搭港鐵還是巴士？| 錦田至中環",
+        topline: "返工交通費，一目了然",
+        kamTin: "錦田",
+        central: "中環",
+        journey: "錦田往中環通勤路線",
+        chooseLanguage: "揀選語言",
+        pageTitle: "買港鐵月票抵唔抵？",
+        intro: "比較月票、單程車費同直達巴士嘅開支。揀好返工日同年假，睇吓點樣返工最慳錢。",
+        cheapestCommute: "最慳錢嘅通勤方案",
+        recommendedFor: "建議方案：",
+        morning: "早上",
+        evening: "夜晚",
+        daysTitle: "今個月嘅返工日",
+        daysSubtitle: "星期一至五，扣除公眾假期同你嘅年假。",
+        yearLabel: "2027 年度",
+        chooseMonth: "揀月份",
+        previousMonth: "上個月",
+        nextMonth: "下個月",
+        commutingWorkdays: "返工日數",
+        adjustWorkdays: "調整返工日數",
+        subtractWorkday: "減少一日返工日數",
+        addWorkday: "增加一日返工日數",
+        currentWorkdays: "目前返工日數／上限",
+        maximumWorkdays: "最多可計嘅返工日數",
+        adjustSchedule: "如果你嘅返工安排唔同，可以喺度調整。",
+        maximumNote: "上限＝本月日數扣除公眾假期同星期六。",
+        counterReminder: "如果想用 +/− 調整返工日數，請先喺今個月嘅日曆取消所有年假。",
+        workdaysFollowCalendar: "有揀年假嘅月份，返工日數會按日曆計。",
+        scheduleAdjustment: "已按你嘅安排調整 {adjustment} 日。",
+        basedOnWeekdays: "按星期一至五及公眾假期計算。",
+        workingDays: "返工日",
+        daysOff: "放假日",
+        calendarDaysOff: "日曆同放假日",
+        workday: "返工日",
+        publicHoliday: "公眾假期",
+        yourLeave: "你嘅年假",
+        leaveHelp: "撳返工日加入年假；撳已揀嘅年假日期就可以取消。返工日數同車費會即時更新，改動亦會自動儲存。",
+        annualLeaveDates: "年假日期",
+        holidayPreload: "已預載 2027 年香港公眾假期。",
+        officialHolidayCalendar: "官方公眾假期日曆 ↗",
+        resultsTitle: "最慳錢嘅方案",
+        fareDetailsTitle: "車費點樣計",
+        fareBus: "<strong>B13 直達巴士：</strong>每程 HK$27.60。",
+        fareNoPass: "<strong>唔買月票：</strong>620 小巴 HK$6.40，加港鐵早上 HK$21 或夜晚 HK$28。每程都會揀平啲嘅路線。",
+        farePass: "<strong>買月票：</strong>月票 HK$545，加 620 小巴 HK$6.40 同月票唔包嘅港鐵車費（早上 HK$7.40，夜晚 HK$9.90）。亦可以揀搭直達巴士。",
+        fareNote: "每個返工日包括一程早上同一程夜晚車程。費用按你提供嘅車費估算。",
+        footnote: "月票只會按你揀嘅月份比較。預設返工日係星期一至五，扣除 2027 年公眾假期同已儲存嘅年假；你可以用 +/− 按實際返工安排調整。年假、返工日調整同所選月份會儲存在呢部裝置嘅瀏覽器入面，關閉瀏覽器後都會保留。",
+        loadError: "讀取唔到呢個瀏覽器已儲存嘅年假日期或返工日調整。",
+        saveError: "儲存唔到變更。關閉瀏覽器後，年假日期同返工日調整可能會遺失。",
+        leaveSaved: "年假已儲存，返工日數亦已按日曆重新計算。",
+        annualLeaveRemove: "年假；撳一下取消",
+        addAnnualLeave: "撳一下加入年假",
+        dayOff: "休息日",
+        leave: "年假",
+        holiday: "公眾假期",
+        busRoute: "B13 直達巴士",
+        minibusMtrRoute: "620 小巴＋港鐵",
+        minibus: "小巴",
+        bus: "巴士",
+        mtr: "港鐵",
+        perTrip: "每程",
+        payAsYouGo: "每程付款",
+        buyPass: "購買月票",
+        cheapestBadge: "✓ 最慳錢",
+        optionBadge: "方案",
+        morningTrips: "早上 · {count} 程",
+        eveningTrips: "夜晚 · {count} 程",
+        monthlyPass: "月票",
+        noPassFee: "唔使付月票費",
+        perWorkday: "返工日",
+        sameCost: "{month}兩個方案嘅費用一樣。",
+        saveWith: "{month}建議{recommendation}，比另一個方案慳 {saving}。",
+        buyThePass: "買月票",
+        skipThePass: "唔買月票",
+        passOrNoPass: "買唔買月票都一樣",
+        buyMtrPass: "買港鐵月票",
+        skipMtrPass: "唔買港鐵月票",
+        basedOnCommutingDays: "按 {count} 日返工計算。",
+        resultPeriod: "按{month}嘅 {count} 個返工日計算。",
+        removeLeaveDate: "取消 {date} 嘅年假",
+        workdayAria: "{month}{day}日（{weekday}），返工日；撳一下加入年假",
+        dayOffAria: "{month}{day}日（{weekday}），休息日",
+        holidayAria: "{month}{day}日（{weekday}），{holiday}",
+        leaveAria: "{month}{day}日（{weekday}），年假；撳一下取消"
+      }
+    };
     const HOLIDAYS = {
       "2027-01-01": "New Year's Day",
       "2027-02-06": "Lunar New Year's Day",
@@ -654,11 +872,31 @@
     const LEGACY_LEAVE_KEY = "kam-tin-commute-leave-2027";
     const monthSelect = document.getElementById("month-select");
     const status = document.getElementById("status");
+    let currentLanguage = "en";
     const savedState = loadSavedState();
     const leaveDates = savedState.leaveDates;
     const adjustments = savedState.adjustments;
     let selectedMonth = savedState.selectedMonth;
+    currentLanguage = savedState.language;
     let baseWorkdays = 0;
+
+    function t(key) {
+      return TRANSLATIONS[currentLanguage][key];
+    }
+
+    function formatText(key, values) {
+      return t(key).replace(/\{(\w+)\}/g, function (_, name) {
+        return values[name];
+      });
+    }
+
+    function monthName(month) {
+      return MONTH_NAMES[currentLanguage][month];
+    }
+
+    function holidayName(dateString) {
+      return currentLanguage === "zh-HK" ? HOLIDAY_NAMES_ZH[dateString] : HOLIDAYS[dateString];
+    }
 
     function loadSavedState() {
       let parsed = {};
@@ -672,8 +910,8 @@
         }
         if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid saved commute data");
       } catch (error) {
-        document.getElementById("status").textContent = "Could not load saved leave dates or workday adjustments from this browser.";
-        return { leaveDates: [], adjustments: {}, selectedMonth: 0 };
+        document.getElementById("status").textContent = t("loadError");
+        return { leaveDates: [], adjustments: {}, selectedMonth: 0, language: currentLanguage };
       }
 
       const dates = Array.isArray(parsed.leaveDates) ? parsed.leaveDates.filter(isValidDateString) : [];
@@ -691,7 +929,8 @@
       return {
         leaveDates: Array.from(new Set(dates)),
         adjustments: savedAdjustments,
-        selectedMonth: Number.isInteger(savedMonth) && savedMonth >= 0 && savedMonth < 12 ? savedMonth : 0
+        selectedMonth: Number.isInteger(savedMonth) && savedMonth >= 0 && savedMonth < 12 ? savedMonth : 0,
+        language: parsed.language === "zh-HK" ? "zh-HK" : "en"
       };
     }
 
@@ -707,13 +946,14 @@
         window.localStorage.setItem(STATE_KEY, JSON.stringify({
           leaveDates: leaveDates,
           adjustments: adjustments,
-          selectedMonth: selectedMonth
+          selectedMonth: selectedMonth,
+          language: currentLanguage
         }));
         status.textContent = "";
         status.classList.remove("success");
         return true;
       } catch (error) {
-        status.textContent = "Could not save changes. Leave dates and workday adjustments may be lost when you close this browser.";
+        status.textContent = t("saveError");
         return false;
       }
     }
@@ -724,7 +964,7 @@
 
     function prettyDate(dateString) {
       const date = new Date(dateString + "T12:00:00");
-      return date.toLocaleDateString("en-HK", { day: "numeric", month: "short" });
+      return date.toLocaleDateString(currentLanguage, { day: "numeric", month: "short" });
     }
 
     function isWeekday(year, month, day) {
@@ -785,14 +1025,15 @@
     }
 
     function monthLabel(month) {
-      return MONTH_NAMES[month] + " 2027";
+      return currentLanguage === "zh-HK" ? "2027年" + monthName(month) : monthName(month) + " 2027";
     }
 
     function buildMonths() {
-      MONTH_NAMES.forEach(function (name, index) {
+      monthSelect.replaceChildren();
+      MONTH_NAMES[currentLanguage].forEach(function (name, index) {
         const option = document.createElement("option");
         option.value = String(index);
-        option.textContent = name + " 2027";
+        option.textContent = name;
         monthSelect.appendChild(option);
       });
       monthSelect.value = String(selectedMonth);
@@ -814,22 +1055,29 @@
 
       for (let day = 1; day <= days; day++) {
         const key = dateKey(2027, selectedMonth, day);
-        const holiday = HOLIDAYS[key];
+        const holiday = holidayName(key);
         const leave = leaveDates.includes(key);
         const workday = isWeekday(2027, selectedMonth, day) && !holiday && !leave;
         const date = new Date(2027, selectedMonth, day);
-        const weekday = date.toLocaleDateString("en-HK", { weekday: "long" });
+        const weekday = date.toLocaleDateString(currentLanguage, { weekday: "long" });
         const button = document.createElement("button");
         button.type = "button";
         button.className = "calendar-day " + (leave ? "leave" : holiday ? "holiday" : workday ? "working" : "weekend");
-        button.setAttribute("aria-label", weekday + ", " + MONTH_NAMES[selectedMonth] + " " + day + (holiday ? ", " + holiday : "") + (leave ? ", annual leave; tap to remove" : workday ? ", workday; tap to add annual leave" : ", day off"));
-        button.title = holiday || (leave ? "Annual leave; tap to remove" : workday ? "Tap to add annual leave" : "Day off");
+        const month = monthName(selectedMonth);
+        const ariaKey = leave ? "leaveAria" : holiday ? "holidayAria" : workday ? "workdayAria" : "dayOffAria";
+        button.setAttribute("aria-label", formatText(ariaKey, {
+          weekday: weekday,
+          month: month,
+          day: day,
+          holiday: holiday
+        }));
+        button.title = holiday || (leave ? t("annualLeaveRemove") : workday ? t("addAnnualLeave") : t("dayOff"));
         button.disabled = !workday && !leave;
         const number = document.createElement("span");
         number.textContent = String(day);
         const tag = document.createElement("span");
         tag.className = "day-tag";
-        tag.textContent = leave ? "LEAVE" : holiday ? "HOL" : "";
+        tag.textContent = leave ? (currentLanguage === "zh-HK" ? "年假" : "LEAVE") : holiday ? (currentLanguage === "zh-HK" ? "假期" : "HOL") : "";
         button.append(number, tag);
         if (!button.disabled) {
           button.addEventListener("click", function () {
@@ -854,7 +1102,7 @@
         remove.className = "remove-leave";
         remove.type = "button";
         remove.textContent = "×";
-        remove.setAttribute("aria-label", "Remove annual leave on " + prettyDate(date));
+        remove.setAttribute("aria-label", formatText("removeLeaveDate", { date: prettyDate(date) }));
         remove.addEventListener("click", function () {
           toggleLeave(date);
         });
@@ -868,11 +1116,11 @@
       const eveningMtr = FARES.minibus + (withPass ? FARES.eveningMtrPass : FARES.eveningMtrNoPass);
       return {
         morning: morningMtr <= FARES.bus
-          ? { name: "620 minibus + MTR", detail: "620 minibus " + money(FARES.minibus) + " + MTR " + money(withPass ? FARES.morningMtrPass : FARES.morningMtrNoPass), cost: morningMtr }
-          : { name: "Direct B13 bus", detail: "Direct B13 bus " + money(FARES.bus), cost: FARES.bus },
+          ? { type: "minibus-mtr", name: t("minibusMtrRoute"), minibusFare: FARES.minibus, mtrFare: withPass ? FARES.morningMtrPass : FARES.morningMtrNoPass, cost: morningMtr }
+          : { type: "bus", name: t("busRoute"), cost: FARES.bus },
         evening: eveningMtr <= FARES.bus
-          ? { name: "620 minibus + MTR", detail: "620 minibus " + money(FARES.minibus) + " + MTR " + money(withPass ? FARES.eveningMtrPass : FARES.eveningMtrNoPass), cost: eveningMtr }
-          : { name: "Direct B13 bus", detail: "Direct B13 bus " + money(FARES.bus), cost: FARES.bus }
+          ? { type: "minibus-mtr", name: t("minibusMtrRoute"), minibusFare: FARES.minibus, mtrFare: withPass ? FARES.eveningMtrPass : FARES.eveningMtrNoPass, cost: eveningMtr }
+          : { type: "bus", name: t("busRoute"), cost: FARES.bus }
       };
     }
 
@@ -896,8 +1144,8 @@
       grid.replaceChildren();
 
       [
-        { title: "Pay as you go", result: withoutPass, pass: false },
-        { title: "Buy monthly pass", result: withPass, pass: true }
+        { title: t("payAsYouGo"), result: withoutPass, pass: false },
+        { title: t("buyPass"), result: withPass, pass: true }
       ].forEach(function (option) {
         const isWinner = option.pass ? passIsCheaper : !passIsCheaper && !sameCost;
         const card = document.createElement("article");
@@ -905,7 +1153,7 @@
 
         const badge = document.createElement("div");
         badge.className = "recommend-badge" + (isWinner ? "" : " neutral");
-        badge.textContent = isWinner ? "✓ CHEAPEST" : "OPTION";
+        badge.textContent = isWinner ? t("cheapestBadge") : t("optionBadge");
         const title = document.createElement("div");
         title.className = "result-title";
         title.textContent = option.title;
@@ -915,17 +1163,17 @@
         const perDay = document.createElement("div");
         perDay.className = "per-day";
         perDay.textContent = option.pass
-          ? money(FARES.passPrice) + " pass + " + money(option.result.daily) + " / workday"
-          : money(option.result.daily) + " / workday · no pass fee";
+          ? money(FARES.passPrice) + " " + t("monthlyPass") + " + " + money(option.result.daily) + " / " + t("perWorkday")
+          : money(option.result.daily) + " / " + t("perWorkday") + " · " + t("noPassFee");
         const lines = document.createElement("div");
         lines.className = "cost-lines";
         const morning = option.result.routes.morning;
         const evening = option.result.routes.evening;
         lines.append(
-          costLine("Morning · " + workdays + " trips", routeFareSummary(morning)),
-          costLine("Evening · " + workdays + " trips", routeFareSummary(evening))
+          costLine(formatText("morningTrips", { count: workdays }), routeFareSummary(morning)),
+          costLine(formatText("eveningTrips", { count: workdays }), routeFareSummary(evening))
         );
-        if (option.pass) lines.append(costLine("Monthly pass", money(FARES.passPrice)));
+        if (option.pass) lines.append(costLine(t("monthlyPass"), money(FARES.passPrice)));
         card.append(badge, title, total, perDay, lines);
         grid.appendChild(card);
       });
@@ -937,31 +1185,40 @@
       check.textContent = sameCost ? "=" : "✓";
       const message = document.createElement("span");
       if (sameCost) {
-        message.textContent = "Both choices cost the same for " + monthLabel(selectedMonth) + ".";
+        message.textContent = formatText("sameCost", { month: monthLabel(selectedMonth) });
       } else {
         const cheaper = passIsCheaper ? withPass : withoutPass;
         const costlier = passIsCheaper ? withoutPass : withPass;
         const saving = roundMoney(costlier.total - cheaper.total);
-        message.append("For ", document.createElement("strong"));
-        message.lastChild.textContent = monthLabel(selectedMonth);
-        message.append(", ");
-        const recommendation = document.createElement("strong");
-        recommendation.textContent = passIsCheaper ? "buy the pass" : "skip the pass";
-        message.append(recommendation, " and save " + money(saving) + " compared with the other option.");
+        const recommendation = passIsCheaper ? t("buyThePass") : t("skipThePass");
+        message.textContent = formatText("saveWith", {
+          month: monthLabel(selectedMonth),
+          recommendation: recommendation,
+          saving: money(saving)
+        });
       }
       banner.append(check, message);
 
       const recommended = passIsCheaper ? withPass : withoutPass;
       document.getElementById("quick-plan-month").textContent = monthLabel(selectedMonth);
-      document.getElementById("quick-plan-context").textContent = "Based on " + workdays + " commuting workday" + (workdays === 1 ? "" : "s") + ".";
-      document.getElementById("quick-plan-pass").textContent = sameCost
-        ? "Pass or no pass"
-        : passIsCheaper ? "Buy MTR pass" : "Skip the MTR pass";
+      document.getElementById("quick-plan-context").textContent = formatText("basedOnCommutingDays", {
+        count: workdays,
+        plural: workdays === 1 ? "" : "s"
+      });
+      const passBadge = document.getElementById("quick-plan-pass");
+      passBadge.classList.toggle("skip", !passIsCheaper && !sameCost);
+      passBadge.textContent = sameCost
+        ? t("passOrNoPass")
+        : passIsCheaper ? t("buyMtrPass") : t("skipMtrPass");
       document.getElementById("quick-morning-route").textContent = recommended.routes.morning.name;
       document.getElementById("quick-evening-route").textContent = recommended.routes.evening.name;
       document.getElementById("quick-morning-fare").textContent = routeFareSummary(recommended.routes.morning);
       document.getElementById("quick-evening-fare").textContent = routeFareSummary(recommended.routes.evening);
-      document.getElementById("result-period").textContent = "Based on " + workdays + " workday" + (workdays === 1 ? "" : "s") + " in " + monthLabel(selectedMonth) + ".";
+      document.getElementById("result-period").textContent = formatText("resultPeriod", {
+        count: workdays,
+        plural: workdays === 1 ? "" : "s",
+        month: monthLabel(selectedMonth)
+      });
     }
 
     function costLine(label, value) {
@@ -976,8 +1233,8 @@
     }
 
     function routeFareSummary(route) {
-      if (route.name === "Direct B13 bus") return "Bus " + money(route.cost) + " / trip";
-      return route.detail.replace("620 minibus ", "Minibus ") + " · " + money(route.cost) + " / trip";
+      if (route.type === "bus") return t("bus") + " " + money(route.cost) + " / " + t("perTrip");
+      return t("minibus") + " " + money(route.minibusFare) + " + " + t("mtr") + " " + money(route.mtrFare) + " · " + money(route.cost) + " / " + t("perTrip");
     }
 
     function render() {
@@ -990,10 +1247,12 @@
       document.getElementById("max-workdays").textContent = String(maxCommutingDays(selectedMonth));
       const hasAnnualLeave = hasAnnualLeaveInMonth(selectedMonth);
       document.getElementById("day-count-note").textContent = hasAnnualLeave
-        ? "Workdays follow the calendar while annual leave is selected."
+        ? t("workdaysFollowCalendar")
         : adjustments[selectedMonth]
-          ? "Includes your " + (adjustments[selectedMonth] > 0 ? "+" : "") + adjustments[selectedMonth] + " day schedule adjustment."
-          : "Based on weekdays and public holidays.";
+          ? formatText("scheduleAdjustment", {
+            adjustment: (adjustments[selectedMonth] > 0 ? "+" : "") + adjustments[selectedMonth]
+          })
+          : t("basedOnWeekdays");
       const minusButton = document.getElementById("minus-day");
       const plusButton = document.getElementById("plus-day");
       minusButton.disabled = !hasAnnualLeave && workdays <= 0;
@@ -1023,7 +1282,7 @@
       const saved = saveState();
       render();
       if (saved) {
-        status.textContent = "Leave saved. Workdays recalculated from the calendar.";
+        status.textContent = t("leaveSaved");
         status.classList.add("success");
       }
     }
@@ -1071,6 +1330,40 @@
       document.getElementById("counter-reminder").hidden = false;
     }
 
+    function applyTranslations() {
+      document.documentElement.lang = currentLanguage;
+      document.title = t("documentTitle");
+      document.querySelectorAll("[data-i18n]").forEach(function (element) {
+        const key = element.dataset.i18n;
+        if (key === "fareBus" || key === "fareNoPass" || key === "farePass") {
+          element.innerHTML = t(key);
+        } else {
+          element.textContent = t(key);
+        }
+      });
+      document.querySelectorAll("[data-i18n-aria]").forEach(function (element) {
+        element.setAttribute("aria-label", t(element.dataset.i18nAria));
+      });
+      document.querySelectorAll("[data-weekday]").forEach(function (element) {
+        element.textContent = WEEKDAY_NAMES[currentLanguage][Number(element.dataset.weekday)];
+      });
+      document.querySelectorAll(".language-button").forEach(function (button) {
+        button.setAttribute("aria-pressed", String(button.dataset.language === currentLanguage));
+      });
+    }
+
+    document.querySelectorAll(".language-button").forEach(function (button) {
+      button.addEventListener("click", function () {
+        if (button.dataset.language === currentLanguage) return;
+        currentLanguage = button.dataset.language;
+        saveState();
+        applyTranslations();
+        buildMonths();
+        render();
+      });
+    });
+
+    applyTranslations();
     buildMonths();
     render();
   </script>
