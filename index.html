@@ -162,8 +162,10 @@
       font-weight: 700;
     }
 
-    .month-navigation { display: flex; align-items: center; gap: 6px; }
-    .year-label { display: inline-block; margin-top: 5px; color: var(--muted); font-size: .78rem; font-weight: 700; }
+    .month-navigation { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+    .month-controls { display: flex; align-items: center; gap: 6px; }
+    .year-label { display: block; margin: 0; color: var(--muted); font-size: .78rem; font-weight: 700; text-align: right; }
+    html[lang="zh-HK"] #days-title { white-space: nowrap; }
     .month-nav-button {
       display: grid;
       width: 42px;
@@ -323,6 +325,7 @@
     .legend .work-key { border-color: #3156d3; background: white; }
     .legend .holiday-key { border-color: #a45d08; background: #f5cd82; }
     .legend .leave-key { border-color: #a33e42; background: #f2b5b7; }
+    .calendar-recommendation { display: flex; justify-content: flex-end; margin-bottom: 8px; }
 
     .leave-tools {
       display: flex;
@@ -462,8 +465,10 @@
       .journey { margin: 16px 0 20px; }
       .quick-plan-head { flex-direction: column; }
       .panel { border-radius: 19px; }
-      .section-heading { align-items: center; }
-      .month-select { width: 130px; }
+      .section-heading { align-items: flex-start; flex-direction: column; }
+      .month-navigation, .month-controls { width: 100%; }
+      .month-select { flex: 1; width: auto; }
+      .year-label { text-align: left; }
       .month-nav-button { width: 38px; flex: 0 0 38px; }
       .calendar { gap: 3px; }
       .calendar-day { min-height: 42px; border-radius: 10px; font-size: .78rem; }
@@ -535,12 +540,14 @@
         <div>
           <h2 id="days-title" data-i18n="daysTitle">Your days this month</h2>
           <p class="subtle" data-i18n="daysSubtitle">Weekdays minus public holidays and your leave.</p>
-          <span class="year-label" data-i18n="yearLabel">Calendar year: 2027</span>
         </div>
         <div class="month-navigation" data-i18n-aria="chooseMonth">
-          <button class="month-nav-button" id="previous-month" type="button" data-i18n-aria="previousMonth" aria-label="Previous month">‹</button>
-          <select class="month-select" id="month-select" data-i18n-aria="chooseMonth" aria-label="Choose month"></select>
-          <button class="month-nav-button" id="next-month" type="button" data-i18n-aria="nextMonth" aria-label="Next month">›</button>
+          <span class="year-label" data-i18n="yearLabel">2027</span>
+          <div class="month-controls">
+            <button class="month-nav-button" id="previous-month" type="button" data-i18n-aria="previousMonth" aria-label="Previous month">‹</button>
+            <select class="month-select" id="month-select" data-i18n-aria="chooseMonth" aria-label="Choose month"></select>
+            <button class="month-nav-button" id="next-month" type="button" data-i18n-aria="nextMonth" aria-label="Next month">›</button>
+          </div>
         </div>
       </div>
 
@@ -570,6 +577,9 @@
       </div>
 
       <div class="calendar-wrap" data-i18n-aria="calendarDaysOff">
+        <div class="calendar-recommendation">
+          <span class="quick-pass-badge" id="calendar-pass-tag" data-i18n-aria="monthlyPassRecommendation" aria-live="polite"></span>
+        </div>
         <div class="calendar-head" aria-hidden="true">
           <span data-weekday="0">Mon</span><span data-weekday="1">Tue</span><span data-weekday="2">Wed</span><span data-weekday="3">Thu</span><span data-weekday="4">Fri</span><span data-weekday="5">Sat</span><span data-weekday="6">Sun</span>
         </div>
@@ -614,8 +624,8 @@
     "use strict";
 
     const MONTH_NAMES = {
-      en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-      "zh-HK": ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"]
+      en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+      "zh-HK": ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"]
     };
     const WEEKDAY_NAMES = {
       en: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
@@ -655,7 +665,7 @@
         evening: "Evening",
         daysTitle: "Your days this month",
         daysSubtitle: "Weekdays minus public holidays and your leave.",
-        yearLabel: "Calendar year: 2027",
+        yearLabel: "2027",
         chooseMonth: "Choose month",
         previousMonth: "Previous month",
         nextMonth: "Next month",
@@ -674,6 +684,7 @@
         workingDays: "Working days",
         daysOff: "Days off",
         calendarDaysOff: "Calendar and days off",
+        monthlyPassRecommendation: "Monthly pass recommendation",
         workday: "Workday",
         publicHoliday: "Public holiday",
         yourLeave: "Your leave",
@@ -740,7 +751,7 @@
         evening: "夜晚",
         daysTitle: "今個月嘅返工日",
         daysSubtitle: "星期一至五，扣除公眾假期同你嘅年假。",
-        yearLabel: "2027 年度",
+        yearLabel: "2027年",
         chooseMonth: "揀月份",
         previousMonth: "上個月",
         nextMonth: "下個月",
@@ -759,6 +770,7 @@
         workingDays: "返工日",
         daysOff: "放假日",
         calendarDaysOff: "日曆同放假日",
+        monthlyPassRecommendation: "月票建議",
         workday: "返工日",
         publicHoliday: "公眾假期",
         yourLeave: "你嘅年假",
@@ -1184,6 +1196,9 @@
       passBadge.textContent = sameCost
         ? t("passOrNoPass")
         : passIsCheaper ? t("buyMtrPass") : t("skipMtrPass");
+      const calendarPassTag = document.getElementById("calendar-pass-tag");
+      calendarPassTag.classList.toggle("skip", !passIsCheaper && !sameCost);
+      calendarPassTag.textContent = passBadge.textContent;
       document.getElementById("quick-morning-route").textContent = recommended.routes.morning.name;
       document.getElementById("quick-evening-route").textContent = recommended.routes.evening.name;
       document.getElementById("quick-morning-fare").textContent = routeFareSummary(recommended.routes.morning);
