@@ -1081,7 +1081,7 @@
         number.textContent = String(day);
         const tag = document.createElement("span");
         tag.className = "day-tag";
-        tag.textContent = leave ? (currentLanguage === "zh-HK" ? "年假" : "LEAVE") : holiday ? (currentLanguage === "zh-HK" ? "假期" : "HOL") : "";
+        tag.textContent = leave ? (currentLanguage === "zh-HK" ? "年假" : "LEAVE") : holiday ? (currentLanguage === "zh-HK" ? "公眾假期" : "HOL") : "";
         button.append(number, tag);
         if (!button.disabled) {
           button.addEventListener("click", function () {
