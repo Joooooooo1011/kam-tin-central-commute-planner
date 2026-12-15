@@ -476,6 +476,15 @@
     .fare-details p { margin: 0; }
     .footnote { margin: 14px 2px 0; color: #7a869a; font-size: .7rem; line-height: 1.5; }
 
+    .year-overview { margin-top: 22px; }
+    .month-overview-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .month-overview-card { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: white; }
+    .month-overview-card.current { border-color: #9cacec; background: #f7f8ff; }
+    .month-overview-card-header { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+    .month-overview-card-header strong { font-size: .92rem; }
+    .month-overview-days { color: var(--muted); font-size: .7rem; text-align: right; }
+    .month-overview-card .quick-pass-badge { padding: 5px 8px; font-size: .65rem; }
+
     @media (max-width: 600px) {
       .shell { width: min(100% - 22px, 520px); padding-top: max(18px, env(safe-area-inset-top)); }
       .topbar { flex-wrap: wrap; }
@@ -492,6 +501,7 @@
       .calendar-day { min-height: 42px; border-radius: 10px; font-size: .78rem; }
       .calendar-day .day-tag { font-size: .5rem; }
       .results-grid { grid-template-columns: 1fr; }
+      .month-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .result-card { padding: 18px; }
       .quick-routes { grid-template-columns: 1fr; }
     }
@@ -617,6 +627,14 @@
       <p class="subtle holiday-source"><span data-i18n="holidayPreload">2027 Hong Kong general holidays are preloaded.</span> <a href="https://www.gov.hk/en/about/abouthk/holiday/2027.htm" target="_blank" rel="noreferrer" data-i18n="officialHolidayCalendar">Official holiday calendar ↗</a></p>
     </section>
 
+    <section class="panel year-overview" aria-labelledby="year-overview-title">
+      <div class="results-heading">
+        <h2 id="year-overview-title" data-i18n="yearOverviewTitle">12-month pass overview</h2>
+        <p class="subtle" data-i18n="yearOverviewSubtitle">Recommendations update based on your saved workdays, annual leave and schedule adjustments.</p>
+      </div>
+      <div class="month-overview-grid" id="month-overview-grid"></div>
+    </section>
+
     <section class="results" aria-labelledby="results-title">
       <div class="results-heading">
         <h2 id="results-title" data-i18n="resultsTitle">Your cheapest options</h2>
@@ -684,6 +702,10 @@
         daysTitle: "Your days this month",
         daysSubtitle: "Weekdays minus public holidays and your leave.",
         yearLabel: "2027",
+        yearOverviewTitle: "12-month pass overview",
+        yearOverviewSubtitle: "Recommendations update based on your saved workdays, annual leave and schedule adjustments.",
+        monthOverviewWorkdays: "{count} workday{plural}",
+        monthRecommendationAria: "{month}: {count} workday{plural}. {recommendation}.",
         chooseMonth: "Choose month",
         previousMonth: "Previous month",
         nextMonth: "Next month",
@@ -770,6 +792,10 @@
         daysTitle: "今個月嘅返工日",
         daysSubtitle: "星期一至五，扣除公眾假期同你嘅年假。",
         yearLabel: "2027年",
+        yearOverviewTitle: "全年月票建議",
+        yearOverviewSubtitle: "建議會按你已儲存嘅返工日、年假同手動調整即時更新。",
+        monthOverviewWorkdays: "{count} 日返工",
+        monthRecommendationAria: "{month}：{count} 日返工，{recommendation}。",
         chooseMonth: "揀月份",
         previousMonth: "上個月",
         nextMonth: "下個月",
@@ -882,7 +908,6 @@
     const adjustments = savedState.adjustments;
     let selectedMonth = savedState.selectedMonth;
     currentLanguage = savedState.language;
-    let baseWorkdays = 0;
 
     function t(key) {
       return TRANSLATIONS[currentLanguage][key];
@@ -1010,8 +1035,13 @@
     }
 
     function currentWorkdays() {
-      const adjustment = hasAnnualLeaveInMonth(selectedMonth) ? 0 : (adjustments[selectedMonth] || 0);
-      return Math.min(maxCommutingDays(selectedMonth), Math.max(0, baseWorkdays + adjustment));
+      return workdaysForMonth(selectedMonth);
+    }
+
+    function workdaysForMonth(month) {
+      const baseWorkdays = monthWorkdayBase(month);
+      const adjustment = hasAnnualLeaveInMonth(month) ? 0 : (adjustments[month] || 0);
+      return Math.min(maxCommutingDays(month), Math.max(0, baseWorkdays + adjustment));
     }
 
     function hasAnnualLeaveInMonth(month) {
@@ -1244,8 +1274,49 @@
       return t("minibus") + " " + money(route.minibusFare) + " + " + t("mtr") + " " + money(route.mtrFare) + " · " + money(route.cost) + " / " + t("perTrip");
     }
 
+    function renderYearOverview() {
+      const grid = document.getElementById("month-overview-grid");
+      grid.replaceChildren();
+
+      MONTH_NAMES[currentLanguage].forEach(function (_, month) {
+        const workdays = workdaysForMonth(month);
+        const withoutPass = planCost(workdays, false);
+        const withPass = planCost(workdays, true);
+        const sameCost = withPass.total === withoutPass.total;
+        const passIsCheaper = withPass.total < withoutPass.total;
+        const recommendation = sameCost
+          ? t("passOrNoPass")
+          : passIsCheaper ? t("buyMtrPass") : t("skipMtrPass");
+        const card = document.createElement("article");
+        card.className = "month-overview-card" + (month === selectedMonth ? " current" : "");
+
+        const header = document.createElement("div");
+        header.className = "month-overview-card-header";
+        const monthTitle = document.createElement("strong");
+        monthTitle.textContent = monthName(month);
+        const workdayCount = document.createElement("span");
+        workdayCount.className = "month-overview-days";
+        workdayCount.textContent = formatText("monthOverviewWorkdays", {
+          count: workdays,
+          plural: workdays === 1 ? "" : "s"
+        });
+        header.append(monthTitle, workdayCount);
+
+        const badge = document.createElement("span");
+        badge.className = "quick-pass-badge" + (!passIsCheaper && !sameCost ? " skip" : "");
+        badge.textContent = recommendation;
+        badge.setAttribute("aria-label", formatText("monthRecommendationAria", {
+          month: monthLabel(month),
+          count: workdays,
+          plural: workdays === 1 ? "" : "s",
+          recommendation: recommendation
+        }));
+        card.append(header, badge);
+        grid.appendChild(card);
+      });
+    }
+
     function render() {
-      baseWorkdays = monthWorkdayBase(selectedMonth);
       const workdays = currentWorkdays();
       const daysOff = daysInSelectedMonth() - workdays;
       document.getElementById("workday-count").textContent = String(workdays);
@@ -1274,6 +1345,7 @@
       renderCalendar();
       renderLeaveList();
       renderResults();
+      renderYearOverview();
     }
 
     function toggleLeave(date) {
