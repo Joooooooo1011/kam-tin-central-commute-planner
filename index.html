@@ -45,34 +45,11 @@
       padding: max(24px, env(safe-area-inset-top)) 0 max(42px, env(safe-area-inset-bottom));
     }
 
-    .topline {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      color: var(--muted);
-      font-size: .79rem;
-      font-weight: 700;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-    }
-
-    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .topbar { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-bottom: 16px; }
     .language-switch { display: inline-flex; flex: 0 0 auto; padding: 3px; border: 1px solid #dce2ed; border-radius: 11px; background: white; }
     .language-button { min-height: 34px; padding: 0 9px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: .75rem; font-weight: 750; cursor: pointer; touch-action: manipulation; }
     .language-button[aria-pressed="true"] { background: var(--blue); color: white; }
     .language-button:focus-visible { outline: 3px solid rgba(49, 86, 211, .3); outline-offset: 2px; }
-
-    .route-mark {
-      display: grid;
-      width: 30px;
-      height: 30px;
-      place-items: center;
-      border-radius: 10px;
-      background: var(--blue);
-      color: white;
-      font-size: .72rem;
-      letter-spacing: -.03em;
-    }
 
     h1 {
       max-width: 720px;
@@ -519,7 +496,6 @@
 <body>
   <main class="shell">
     <header class="topbar">
-      <div class="topline"><span class="route-mark">KT</span><span data-i18n="topline">Your commute, worked out</span></div>
       <div class="language-switch" role="group" data-i18n-aria="chooseLanguage">
         <button class="language-button" type="button" data-language="en" aria-pressed="true">EN</button>
         <button class="language-button" type="button" data-language="zh-HK" aria-pressed="false">廣東話</button>
@@ -667,7 +643,6 @@
     const TRANSLATIONS = {
       en: {
         documentTitle: "MTR or Bus? | Kam Tin to Central",
-        topline: "Your commute, worked out",
         kamTin: "Kam Tin",
         central: "Central",
         journey: "Commute from Kam Tin to Central",
@@ -753,7 +728,6 @@
       },
       "zh-HK": {
         documentTitle: "搭港鐵還是巴士？| 錦田至中環",
-        topline: "返工交通費，一目了然",
         kamTin: "錦田",
         central: "中環",
         journey: "錦田往中環通勤路線",
